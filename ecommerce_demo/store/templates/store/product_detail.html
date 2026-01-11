@@ -1,0 +1,34 @@
+{% extends 'store/base.html' %}
+{% load static %}
+{% block title %}{{ product.name }} · Mini Store{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-12 col-lg-5">
+    <div class="card shadow-sm">
+      {% if product.image_url %}
+      <img src="{{ product.image_url }}" class="card-img-top" alt="{{ product.name }}" loading="lazy" referrerpolicy="no-referrer" data-fallback="{% static 'store/image/placeholder.svg' %}" onerror="this.onerror=null;this.src=this.dataset.fallback;">
+      {% else %}
+      <img src="{% static 'store/image/placeholder.svg' %}" class="card-img-top" alt="{{ product.name }}" loading="lazy">
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-12 col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h3 mb-2">{{ product.name }}</h1>
+        {% if product.category %}<div class="text-muted mb-2">{{ product.category.name }}</div>{% endif %}
+        <div class="price-tag fs-4 mb-3">₹{{ product.price }}</div>
+        {% if product.description %}
+        <p class="text-muted">{{ product.description }}</p>
+        {% endif %}
+
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a href="{% url 'add_to_cart' product.id %}?next={{ request.path|urlencode }}" class="btn btn-primary-600">Add to cart</a>
+          <a href="{% url 'cart' %}" class="btn btn-outline-secondary">Go to cart</a>
+          <a href="{% url 'product_list' %}" class="btn btn-outline-secondary">Back</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

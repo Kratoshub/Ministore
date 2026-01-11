@@ -1,0 +1,71 @@
+{% extends 'store/base.html' %}
+{% load static %}
+{% block title %}Products · Mini Store{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div>
+    <h1 class="mb-1">Products</h1>
+    {% if q %}<div class="text-muted">Search results for “{{ q }}”</div>{% endif %}
+  </div>
+  <a class="btn btn-outline-secondary" href="{% url 'product_list' %}">Reset</a>
+</div>
+
+{% if categories %}
+<div class="d-flex flex-wrap gap-2 mb-4">
+  <a class="btn btn-sm {% if not current_category %}btn-primary-600{% else %}btn-outline-secondary{% endif %}" href="{% url 'product_list' %}?q={{ q|urlencode }}">All</a>
+  {% for c in categories %}
+    <a class="btn btn-sm {% if current_category and current_category.id == c.id %}btn-primary-600{% else %}btn-outline-secondary{% endif %}" href="{% url 'product_list' %}?q={{ q|urlencode }}&cat={{ c.slug|urlencode }}">{{ c.name }}</a>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="row g-4">
+  {% for p in products %}
+  <div class="col-12 col-sm-6 col-lg-4">
+    <div class="card shadow-sm h-100">
+      {% if p.image_url %}
+      <a href="{% url 'product_detail' p.id %}"><img src="{{ p.image_url }}" class="card-img-top product-img" alt="{{ p.name }}" loading="lazy" referrerpolicy="no-referrer" data-fallback="{% static 'store/image/placeholder.svg' %}" onerror="this.onerror=null;this.src=this.dataset.fallback;"></a>
+      {% else %}
+      <a href="{% url 'product_detail' p.id %}"><img src="{% static 'store/image/placeholder.svg' %}" class="card-img-top product-img" alt="{{ p.name }}" loading="lazy"></a>
+      {% endif %}
+      <div class="card-body d-flex flex-column">
+        <h5 class="card-title mb-1"><a class="text-decoration-none text-dark" href="{% url 'product_detail' p.id %}">{{ p.name }}</a></h5>
+        {% if p.category %}<div class="text-muted small mb-2">{{ p.category.name }}</div>{% endif %}
+        <p class="card-text text-muted">{{ p.description|truncatechars:120 }}</p>
+        <div class="mt-auto d-flex justify-content-between align-items-center">
+          <span class="price-tag">₹{{ p.price }}</span>
+          <div class="d-flex gap-2">
+            <a href="{% url 'product_detail' p.id %}" class="btn btn-outline-secondary">View</a>
+            <a href="{% url 'add_to_cart' p.id %}?next={{ request.get_full_path|urlencode }}" class="btn btn-primary-600">Add</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <p>No products available yet.</p>
+  {% endfor %}
+</div>
+
+{% if page_obj and page_obj.paginator.num_pages > 1 %}
+<nav class="mt-4" aria-label="Pagination">
+  <ul class="pagination justify-content-center">
+    <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+      {% if page_obj.has_previous %}
+        <a class="page-link" href="?q={{ q|urlencode }}{% if current_category %}&cat={{ current_category.slug|urlencode }}{% endif %}&page={{ page_obj.previous_page_number }}">Previous</a>
+      {% else %}
+        <span class="page-link">Previous</span>
+      {% endif %}
+    </li>
+    <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+    <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+      {% if page_obj.has_next %}
+        <a class="page-link" href="?q={{ q|urlencode }}{% if current_category %}&cat={{ current_category.slug|urlencode }}{% endif %}&page={{ page_obj.next_page_number }}">Next</a>
+      {% else %}
+        <span class="page-link">Next</span>
+      {% endif %}
+    </li>
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}

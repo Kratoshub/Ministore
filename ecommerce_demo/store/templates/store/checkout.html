@@ -1,0 +1,69 @@
+{% extends 'store/base.html' %}
+{% block title %}Checkout · Mini Store{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-12 col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h4 mb-3">Checkout</h1>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Full name</label>
+              {{ form.full_name }}
+              {% if form.full_name.errors %}<div class="text-danger small">{{ form.full_name.errors|striptags }}</div>{% endif %}
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">Email</label>
+              {{ form.email }}
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">Phone</label>
+              {{ form.phone }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Address</label>
+              {{ form.address }}
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label">City</label>
+              {{ form.city }}
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label">State</label>
+              {{ form.state }}
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label">Postal code</label>
+              {{ form.postal_code }}
+            </div>
+          </div>
+          <button class="btn btn-primary-600 mt-4" type="submit">Place order</button>
+          <a class="btn btn-outline-secondary mt-4 ms-2" href="{% url 'cart' %}">Back to cart</a>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h6 mb-3">Order summary</h2>
+        <ul class="list-group list-group-flush">
+          {% for item in items %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span>{{ item.product.name }} <span class="text-muted">×{{ item.qty }}</span></span>
+            <span class="fw-semibold">₹{{ item.line_total|floatformat:2 }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        <div class="d-flex justify-content-between mt-3">
+          <span class="fw-semibold">Total</span>
+          <span class="fs-5">₹{{ total|floatformat:2 }}</span>
+        </div>
+        <div class="small text-muted mt-2">Demo checkout (no payment gateway).</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

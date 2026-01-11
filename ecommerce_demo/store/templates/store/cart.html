@@ -1,0 +1,64 @@
+{% extends 'store/base.html' %}
+{% load static %}
+{% block title %}Cart · Mini Store{% endblock %}
+{% block content %}
+<h1 class="mb-4">Your cart</h1>
+
+{% if items %}
+<div class="table-responsive card shadow-sm">
+  <table class="table align-middle mb-0">
+    <thead class="table-light">
+      <tr>
+        <th>Product</th>
+        <th class="text-center">Qty</th>
+        <th class="text-end">Line total</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td>
+          <div class="d-flex align-items-center">
+            {% if item.product.image_url %}
+            <img src="{{ item.product.image_url }}" class="thumb me-3" alt="{{ item.product.name }}" loading="lazy" referrerpolicy="no-referrer" data-fallback="{% static 'store/image/placeholder.svg' %}" onerror="this.onerror=null;this.src=this.dataset.fallback;">
+            {% else %}
+            <img src="{% static 'store/image/placeholder.svg' %}" class="thumb me-3" alt="{{ item.product.name }}" loading="lazy">
+            {% endif %}
+            <div>
+              <div class="fw-semibold">{{ item.product.name }}</div>
+              <small class="text-muted">₹{{ item.product.price }}</small>
+            </div>
+          </div>
+        </td>
+        <td class="text-center">
+          <div class="d-inline-flex align-items-center gap-2">
+            <a class="btn btn-outline-secondary btn-sm" href="{% url 'remove_from_cart' item.product.id %}" aria-label="Decrease">−</a>
+            <span class="fw-semibold" style="min-width: 2ch; text-align: center;">{{ item.qty }}</span>
+            <a class="btn btn-outline-secondary btn-sm" href="{% url 'add_to_cart' item.product.id %}?next={{ request.path|urlencode }}" aria-label="Increase">+</a>
+          </div>
+        </td>
+        <td class="text-end">₹{{ item.line_total|floatformat:2 }}</td>
+        <td class="text-end">
+          <a href="{% url 'remove_item' item.product.id %}" class="btn btn-outline-danger btn-sm">Remove</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="d-flex justify-content-end mt-3">
+  <div class="card p-3 shadow-sm" style="min-width: 280px;">
+    <div class="d-flex justify-content-between">
+      <span class="fw-semibold">Total</span>
+      <span class="fs-5">₹{{ total|floatformat:2 }}</span>
+    </div>
+    <a href="{% url 'checkout' %}" class="btn btn-success mt-3">Proceed to checkout</a>
+  </div>
+</div>
+{% else %}
+<p class="text-muted">Your cart is empty.</p>
+<a href="{% url 'product_list' %}" class="btn btn-primary-600">Browse products</a>
+{% endif %}
+{% endblock %}
